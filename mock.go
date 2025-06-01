@@ -272,7 +272,8 @@ func (m *mock) compare(isRegexp bool, expect, cmd interface{}) error {
 	expr, ok := expect.(string)
 	if isRegexp && ok {
 		cmdValue := fmt.Sprint(cmd)
-		re, err := regexp.Compile(expr)
+		escapedExpr := regexp.QuoteMeta(expr)
+		re, err := regexp.Compile(escapedExpr)
 		if err != nil {
 			return err
 		}
