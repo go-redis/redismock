@@ -312,6 +312,32 @@ func operationIntSliceCmd(base baseMock, expected func() *ExpectedIntSlice, actu
 	Expect(val).To(Equal([]int64{1, 2, 3, 4}))
 }
 
+func operationIntPointerSliceCmd(base baseMock, expected func() *ExpectedIntPointerSlice, actual func() *redis.IntPointerSliceCmd) {
+	var (
+		setErr = errors.New("int slice cmd error")
+		val    []*int64
+		err    error
+	)
+
+	base.ClearExpect()
+	expected().SetErr(setErr)
+	val, err = actual().Result()
+	Expect(err).To(Equal(setErr))
+	Expect(val).To(Equal([]*int64(nil)))
+
+	base.ClearExpect()
+	expected()
+	val, err = actual().Result()
+	Expect(err).To(HaveOccurred())
+	Expect(val).To(Equal([]*int64(nil)))
+
+	base.ClearExpect()
+	expected().SetVal([]*int64{})
+	val, err = actual().Result()
+	Expect(err).NotTo(HaveOccurred())
+	Expect(val).To(Equal([]*int64{}))
+}
+
 func operationScanCmd(base baseMock, expected func() *ExpectedScan, actual func() *redis.ScanCmd) {
 	var (
 		setErr = errors.New("scan cmd error")
@@ -1688,6 +1714,38 @@ func operationTSTimestampValueCmd(base baseMock, expected func() *ExpectedTSTime
 func operationMapStringInterfaceCmd(base baseMock, expected func() *ExpectedMapStringInterface, actual func() *redis.MapStringInterfaceCmd) {
 	var (
 		setErr = errors.New("map string interface cmd error")
+		val    map[string]interface{}
+		err    error
+	)
+
+	base.ClearExpect()
+	expected().SetErr(setErr)
+	val, err = actual().Result()
+	Expect(err).To(Equal(setErr))
+	Expect(val).To(Equal(map[string]interface{}(nil)))
+
+	base.ClearExpect()
+	expected()
+	val, err = actual().Result()
+	Expect(err).To(HaveOccurred())
+	Expect(val).To(Equal(map[string]interface{}(nil)))
+
+	base.ClearExpect()
+	expected().SetVal(map[string]interface{}{
+		"key1": "val1",
+		"key2": 2,
+	})
+	val, err = actual().Result()
+	Expect(err).NotTo(HaveOccurred())
+	Expect(val).To(Equal(map[string]interface{}{
+		"key1": "val1",
+		"key2": 2,
+	}))
+}
+
+func operationMapMapStringInterfaceCmd(base baseMock, expected func() *ExpectedMapMapStringInterface, actual func() *redis.MapMapStringInterfaceCmd) {
+	var (
+		setErr = errors.New("map map string interface cmd error")
 		val    map[string]interface{}
 		err    error
 	)

@@ -394,6 +394,63 @@ type baseMock interface {
 	ExpectTSMRevRangeWithArgs(fromTimestamp int, toTimestamp int, filterExpr []string, options *redis.TSMRevRangeOptions) *ExpectedMapStringSliceInterface
 	ExpectTSMGet(filters []string) *ExpectedMapStringSliceInterface
 	ExpectTSMGetWithArgs(filters []string, options *redis.TSMGetOptions) *ExpectedMapStringSliceInterface
+
+	ExpectJSONArrAppend(key, path string, values ...interface{}) *ExpectedIntSlice
+	ExpectJSONArrIndex(key, path string, value ...interface{}) *ExpectedIntSlice
+	ExpectJSONArrIndexWithArgs(key, path string, options *redis.JSONArrIndexArgs, value ...interface{}) *ExpectedIntSlice
+	ExpectJSONArrInsert(key, path string, index int64, values ...interface{}) *ExpectedIntSlice
+	ExpectJSONArrLen(key, path string) *ExpectedIntSlice
+	ExpectJSONArrPop(key, path string, index int) *ExpectedStringSlice
+	ExpectJSONArrTrim(key, path string) *ExpectedIntSlice
+	ExpectJSONArrTrimWithArgs(key, path string, options *redis.JSONArrTrimArgs) *ExpectedIntSlice
+	ExpectJSONClear(key, path string) *ExpectedInt
+	// ExpectJSONDebugMemory(key, path string) *ExpectedInt // This just panics in the go-redis code
+	ExpectJSONDel(key, path string) *ExpectedInt
+	ExpectJSONForget(key, path string) *ExpectedInt
+	ExpectJSONGet(key string, paths ...string) *ExpectedJSON
+	ExpectJSONGetWithArgs(key string, options *redis.JSONGetArgs, paths ...string) *ExpectedJSON
+	ExpectJSONMerge(key, path string, value string) *ExpectedStatus
+	ExpectJSONMSetArgs(docs []redis.JSONSetArgs) *ExpectedStatus
+	ExpectJSONMSet(params ...interface{}) *ExpectedStatus
+	ExpectJSONMGet(path string, keys ...string) *ExpectedJSONSlice
+	ExpectJSONNumIncrBy(key, path string, value float64) *ExpectedJSON
+	ExpectJSONObjKeys(key, path string) *ExpectedSlice
+	ExpectJSONObjLen(key, path string) *ExpectedIntPointerSlice
+	ExpectJSONSet(key, path string, value interface{}) *ExpectedStatus
+	ExpectJSONSetMode(key, path string, value interface{}, mode string) *ExpectedStatus
+	ExpectJSONStrAppend(key, path, value string) *ExpectedIntPointerSlice
+	ExpectJSONStrLen(key, path string) *ExpectedIntPointerSlice
+	ExpectJSONToggle(key, path string) *ExpectedIntPointerSlice
+	ExpectJSONType(key, path string) *ExpectedJSONSlice
+
+	ExpectFT_List() *ExpectedStringSlice
+	ExpectFTAggregate(index string, query string) *ExpectedMapStringInterface
+	ExpectFTAggregateWithArgs(index string, query string, options *redis.FTAggregateOptions) *ExpectedAggregate
+	ExpectFTAliasAdd(index string, alias string) *ExpectedStatus
+	ExpectFTAliasDel(alias string) *ExpectedStatus
+	ExpectFTAliasUpdate(index string, alias string) *ExpectedStatus
+	ExpectFTAlter(index string, skipInitialScan bool, definition []interface{}) *ExpectedStatus
+	ExpectFTConfigGet(option string) *ExpectedMapMapStringInterface
+	ExpectFTConfigSet(option string, value interface{}) *ExpectedStatus
+	ExpectFTCreate(index string, options *redis.FTCreateOptions, schema ...*redis.FieldSchema) *ExpectedStatus
+	ExpectFTCursorDel(index string, cursorId int) *ExpectedStatus
+	ExpectFTCursorRead(index string, cursorId int, count int) *ExpectedMapStringInterface
+	ExpectFTDictAdd(dict string, term ...interface{}) *ExpectedInt
+	ExpectFTDictDel(dict string, term ...interface{}) *ExpectedInt
+	ExpectFTDictDump(dict string) *ExpectedStringSlice
+	ExpectFTDropIndex(index string) *ExpectedStatus
+	ExpectFTDropIndexWithArgs(index string, options *redis.FTDropIndexOptions) *ExpectedStatus
+	ExpectFTExplain(index string, query string) *ExpectedString
+	ExpectFTExplainWithArgs(index string, query string, options *redis.FTExplainOptions) *ExpectedString
+	ExpectFTInfo(index string) *ExpectedFTInfo
+	ExpectFTSpellCheck(index string, query string) *ExpectedFTSpellCheck
+	ExpectFTSpellCheckWithArgs(index string, query string, options *redis.FTSpellCheckOptions) *ExpectedFTSpellCheck
+	ExpectFTSearch(index string, query string) *ExpectedFTSearch
+	ExpectFTSearchWithArgs(index string, query string, options *redis.FTSearchOptions) *ExpectedFTSearch
+	ExpectFTSynDump(index string) *ExpectedFTSynDump
+	ExpectFTSynUpdate(index string, synGroupId interface{}, terms []interface{}) *ExpectedStatus
+	ExpectFTSynUpdateWithArgs(index string, synGroupId interface{}, options *redis.FTSynUpdateOptions, terms []interface{}) *ExpectedStatus
+	ExpectFTTagVals(index string, field string) *ExpectedStringSlice
 }
 
 type pipelineMock interface {
@@ -464,6 +521,7 @@ type expectedBase struct {
 	setVal      bool
 	regexpMatch bool
 	customMatch CustomMatch
+	rawVal      interface{}
 
 	rw sync.RWMutex
 }
