@@ -43,11 +43,21 @@ const (
 	redisCluster
 )
 
+// NewClientMock creates a new mock redis.Client for testing.
+// The caller should call Close() on the returned mock when done to prevent goroutine leaks:
+//
+//	client, mock := NewClientMock()
+//	defer mock.Close()
 func NewClientMock() (*redis.Client, ClientMock) {
 	m := newMock(redisClient)
 	return m.client.(*redis.Client), m
 }
 
+// NewClusterMock creates a new mock redis.ClusterClient for testing.
+// The caller should call Close() on the returned mock when done to prevent goroutine leaks:
+//
+//	client, mock := NewClusterMock()
+//	defer mock.Close()
 func NewClusterMock() (*redis.ClusterClient, ClusterClientMock) {
 	m := newMock(redisCluster)
 	return m.client.(*redis.ClusterClient), m
@@ -83,6 +93,39 @@ func newMock(typ redisClientType) *mock {
 	m.strictOrder = true
 
 	return m
+}
+
+// Close closes the mock and releases any resources.
+// This closes both the internal factory client and the client returned to the user.
+// Call this method when the mock is no longer needed to prevent goroutine leaks.
+func (m *mock) Close() error {
+	var firstErr error
+
+	// Close the factory client
+	switch c := m.factory.(type) {
+	case *redis.Client:
+		if err := c.Close(); err != nil && firstErr == nil {
+			firstErr = err
+		}
+	case *redis.ClusterClient:
+		if err := c.Close(); err != nil && firstErr == nil {
+			firstErr = err
+		}
+	}
+
+	// Close the client
+	switch c := m.client.(type) {
+	case *redis.Client:
+		if err := c.Close(); err != nil && firstErr == nil {
+			firstErr = err
+		}
+	case *redis.ClusterClient:
+		if err := c.Close(); err != nil && firstErr == nil {
+			firstErr = err
+		}
+	}
+
+	return firstErr
 }
 
 //------------------------------------------------------------------

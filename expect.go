@@ -11,6 +11,10 @@ import (
 )
 
 type baseMock interface {
+	// Close closes the mock client and releases any resources.
+	// This should be called when the mock is no longer needed to prevent goroutine leaks.
+	Close() error
+
 	// ClearExpect clear whether all queued expectations were met in order
 	ClearExpect()
 

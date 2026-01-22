@@ -29,6 +29,7 @@ func NewsInfoForCache(redisDB *redis.Client, newsID int) (info string, err error
 
 func TestNewsInfoForCache(t *testing.T) {
 	db, mock := redismock.NewClientMock()
+	defer mock.Close()
 
 	newsID := 123456789
 	key := fmt.Sprintf("news_redis_cache_%d", newsID)
@@ -52,6 +53,7 @@ func TestNewsInfoForCache(t *testing.T) {
 RedisCluster
 ```go
 clusterClient, clusterMock := redismock.NewClusterMock()
+defer clusterMock.Close()
 ```
 
 ## Unsupported Command
