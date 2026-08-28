@@ -108,16 +108,24 @@ func (h redisClientHook) ProcessHook(_ redis.ProcessHook) redis.ProcessHook {
 
 func (h redisClientHook) ProcessPipelineHook(_ redis.ProcessPipelineHook) redis.ProcessPipelineHook {
 	return func(ctx context.Context, cmds []redis.Cmder) error {
+		// Real Redis pipelines run every queued command and give each one its
+		// own result, even if an earlier command in the same pipeline errored
+		// or returned Nil. Returning early here on the first error/Nil left
+		// every later command in the pipeline unmatched against the
+		// expectation queue - silently for a Nil, or with a spurious
+		// "not expected" error for a real value - instead of mirroring that
+		// per-command independence. See issue #78.
+		var firstErr error
 		for _, cmd := range cmds {
 			err := h.fn(cmd)
 			if h.returnErr != nil && (err == nil || cmd.Err() == nil) {
 				err = h.returnErr
 			}
-			if err != nil {
-				return err
+			if err != nil && firstErr == nil {
+				firstErr = err
 			}
 		}
-		return nil
+		return firstErr
 	}
 }
 

@@ -139,6 +139,30 @@ var _ = Describe("Client", func() {
 			Expect(set.Err()).NotTo(HaveOccurred())
 			Expect(set.Val()).To(Equal("OK"))
 		})
+
+		It("continues past a Nil or error mid-pipeline, like real Redis (#78)", func() {
+			clientMock.MatchExpectationsInOrder(false)
+			clientMock.ExpectGet("missing_key").RedisNil()
+
+			get := pipe.Get(ctx, "key1")
+			missing := pipe.Get(ctx, "missing_key")
+			hashGet := pipe.HGet(ctx, "hash_key", "hash_field")
+			set := pipe.Set(ctx, "set_key", "set value", 1*time.Minute)
+
+			_, err := pipe.Exec(ctx)
+			Expect(err).To(Equal(redis.Nil))
+
+			Expect(get.Err()).NotTo(HaveOccurred())
+			Expect(get.Val()).To(Equal("pipeline get"))
+
+			Expect(missing.Err()).To(Equal(redis.Nil))
+
+			Expect(hashGet.Err()).NotTo(HaveOccurred())
+			Expect(hashGet.Val()).To(Equal("pipeline hash get"))
+
+			Expect(set.Err()).NotTo(HaveOccurred())
+			Expect(set.Val()).To(Equal("OK"))
+		})
 	})
 
 	Describe("watch", func() {
