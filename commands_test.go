@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"time"
 
-	. "github.com/onsi/ginkgo"
+	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 	"github.com/redis/go-redis/v9"
 )
@@ -488,11 +488,11 @@ var _ = Describe("Commands", func() {
 			})
 		})
 
-		It("GetSet", func() {
-			operationStringCmd(clientMock, func() *ExpectedString {
-				return clientMock.ExpectGetSet("key", 1)
-			}, func() *redis.StringCmd {
-				return client.GetSet(ctx, "key", 1)
+		It("SetArgs with Get (replaces deprecated GetSet)", func() {
+			operationStatusCmd(clientMock, func() *ExpectedStatus {
+				return clientMock.ExpectSetArgs("key", 1, redis.SetArgs{Get: true})
+			}, func() *redis.StatusCmd {
+				return client.SetArgs(ctx, "key", 1, redis.SetArgs{Get: true})
 			})
 		})
 
@@ -3427,14 +3427,14 @@ var _ = Describe("Commands", func() {
 		It("TSMGetWithArgs", func() {
 			operationMapStringSliceInterfaceCmd(clientMock, func() *ExpectedMapStringSliceInterface {
 				return clientMock.ExpectTSMGetWithArgs([]string{"filter"}, &redis.TSMGetOptions{
-					Latest: true,
-					WithLabels: true,
+					Latest:         true,
+					WithLabels:     true,
 					SelectedLabels: []interface{}{"label1", "label2", 100},
 				})
 			}, func() *redis.MapStringSliceInterfaceCmd {
 				return client.TSMGetWithArgs(ctx, []string{"filter"}, &redis.TSMGetOptions{
-					Latest: true,
-					WithLabels: true,
+					Latest:         true,
+					WithLabels:     true,
 					SelectedLabels: []interface{}{"label1", "label2", 100},
 				})
 			})
